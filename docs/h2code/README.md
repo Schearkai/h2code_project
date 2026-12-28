@@ -31,7 +31,7 @@ Audience: framework maintainers (not project application developers).
 
 ## 版本与更新记录（必须）
 
-- **当前版本**：**v0.5.0**（`pyproject.toml` 与 `h2code/__init__.py` 必须一致；`tests/unit/test_docs.py` 校验）。
+- **当前版本**：**v0.5.1**（`pyproject.toml` 与 `h2code/__init__.py` 必须一致；`tests/unit/test_docs.py` 校验）。
 - **当前支持环境**：**Python 3.14.x（仅 3.14；3.15+ 暂不支持）**——`install.py` 会直接拒绝 3.15+；Windows 用 `py -3.14`；详见 [CROSS_PLATFORM.md](CROSS_PLATFORM.md) 与 [TESTING.md](TESTING.md)。
 - **硬规则**：每次**更新或修复 h2code 内容**（`h2code/**`、`init.py`、`install.py`、`pyproject.toml`、`requirements*.txt`/核心依赖、运行时/CLI/API/生命周期/默认行为/安装方式）都必须在**同一提交**中提升版本并更新本节记录；**不得只改代码不升版本**。纯 `docs/`、`tests/`、`project/` 改动通常不强制升 h2code 版本；但只要与 h2code 改动同一提交，或改变了 h2code 契约/依赖/安装方式，就必须升。
 - **SemVer 口径**：`MAJOR`=不兼容变更（删/改公开 API、数据/配置格式、默认行为不兼容）；`MINOR`=向后兼容的新功能/行为增强（如新进程树、新平台支持、新安装方式）；`PATCH`=向后兼容的修复/安全/兼容微调（如锁/路径/信号/文档化修复）。开发期允许 `x.y.z.devN`，发布或打 tag 前去掉 `.devN`；本次从 `0.1.0.dev0` 升至 `0.2.0`。
@@ -41,6 +41,7 @@ Audience: framework maintainers (not project application developers).
 
 | 版本 | 日期 | 类型 | 变更摘要 | 相关提交 |
 |---|---|---|---|---|
+| **0.5.1** | 2026-12-29 | PATCH | sys 项目市场一键更新：已安装项目可点击「更新」下载新版本并替换代码；校验 sha256/zip/config、安装依赖、保留 data/.h2/models/logs 运行数据、旧版本备份到 project/.backups/、失败回滚；API 新增 action=update；页面文案/按钮同步；sys 0.2.1；新增更新/回滚测试 | 本版本提交 |
 | **0.5.0** | 2026-12-26 | MINOR | 根依赖/安装与文档分层：根 `requirements.txt` 只聚合核心 + example + sys，其它 `project/*` 由 `install.py` 扫描安装；`install.py` 默认先装核心 + sys，再扫描其余项目；根 README/NOTICE/docs/pyproject 只保留 h2code 与官方项目信息，项目专属配置/历史迁入对应项目；sys 扩展为最多 5 个 system 用户（含 admin；仅 admin 可增删 system 角色，其他 system 与 admin 同权但不能删除 admin）；测试/文档同步 | 本版本提交 |
 | **0.4.1** | 2026-12-25 | PATCH | run/status.json 写盘降频：RuntimeSupervisor.poll 仍每 0.1s 轮询，但仅在排除 updated_at 的状态快照变化或显式 force 时写；启动/停止/重载/控制请求立即写，空闲以 STATUS_HEARTBEAT_SECONDS=5s 心跳刷新 updated_at；临时 runtime 实测 10.5s 内 2 次（0.19 次/秒，原约 6 次/秒）；新增 status 写盘节流单测，tests/unit 405 项（403 passed + 2 skipped）；无 API/状态结构变化 | 本版本提交 |
 | **0.4.0** | 2026-12-25 | MINOR | ① ERROR/CRITICAL 日志默认带出错文件/行/函数与上一调用文件/行/函数：传入异常时取 traceback 最后两帧，否则取日志调用栈，不依赖 debug，sys 首页可展开已有完整堆栈；② LogWriter 每次判断落库时读取运行期 temp['sys','debug']，sys 首页「系统控制」与 GET/POST /api/system/control 可即时开关 DEBUG/INFO 落库（重启恢复 init 默认）；③ 新增系统级开机守护：macOS LaunchDaemon、Linux systemd、Windows 开机计划任务；注册/卸载只改下次开机自启，不停止当前 init；macOS 非 root 经 osascript 授权，Linux 需运行中的 systemd（WSL1 不支持），Windows 任务以 SYSTEM 运行；新增 sys/admin/autostart.py | 本版本提交 |

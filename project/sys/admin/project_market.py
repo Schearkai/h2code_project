@@ -5,7 +5,7 @@
 H2CODE_PROJECT_MARKET_BASE 优先于 config settings.project_market.base_url），并扫描本机
 project/<project_id>/config.json 补充 installed、installed_version/local_version 等状态。
 已安装项目按语义化版本比较远端 version 与 installed_version，给出 latest_version、update_available
-与顶层 update_count（仅更新提醒，不自动覆盖安装）；列表保留上游 has_readme/readme_url。
+与顶层 update_count（更新提醒 + 可一键更新）；更新保留 data/.h2/models/logs 运行数据并备份旧版；列表保留上游 has_readme/readme_url。
 README 查看由服务端按配置 base 代理 GET {base}/projects/readme?id=<catalog-id>：只使用固定
 /projects/readme 路径与安全编码的 id 参数，不跟随跳转，限制超时与响应体积；上游 404/无 README
 映射 404 H2-7111，其余上游错误/超时/格式异常映射 502/504 H2-7106，且不向调用方泄漏上游细节。
@@ -65,6 +65,7 @@ H2_CONFLICT = "H2-7112"
 PROJECT_ID_PATTERN = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
 RESERVED_PROJECT_IDS = frozenset({"sys", "example", "h2code_website"})
 RESERVED_LABEL = "sys、example、h2code_website"
+UPDATE_PRESERVED_DIRS = (".h2", "data", "models", "logs")
 SHA256_PATTERN = re.compile(r"^[0-9a-f]{64}$")
 LIST_TIMEOUT = 10.0
 DOWNLOAD_TIMEOUT = 30.0
@@ -86,7 +87,7 @@ MAX_CONFIG_BYTES = 1024 * 1024
 MAX_PATH_LENGTH = 320
 MAX_PATH_DEPTH = 32
 MAX_ITEMS = 1000
-_USER_AGENT = "h2code-sys/0.2.0 (project-market)"
+_USER_AGENT = "h2code-sys/0.2.1 (project-market)"
 _LOOPBACK_HOSTS = frozenset({"127.0.0.1", "localhost", "::1", "0.0.0.0"})
 _WINDOWS_RESERVED = frozenset(
     {
@@ -1358,6 +1359,205 @@ def install_item(ctx: Any, actor: Any, item_id: Any) -> dict[str, Any]:
     return install_project(ctx, actor, project_id, item=match)
 
 
+
+def _ensure_updatable(dest: Path, project_id: str) -> None:
+    """# 检查目标为已安装项目（更新专用；内部）。Ensure an installed project exists for update."""
+    if not os.path.lexists(dest):
+        raise ProjectMarketError(
+            409, H2_CONFLICT, "项目未安装：project/" + project_id + "（无法更新）"
+        )
+    config_path = dest / "config.json"
+    if config_path.is_symlink() or not config_path.is_file():
+        raise ProjectMarketError(
+            409,
+            H2_CONFLICT,
+            "目标目录不是已安装项目：project/" + project_id + "（缺少 config.json，无法更新）",
+        )
+
+
+def _prune_update_backups(backup_parent: Path, project_id: str, keep: int = 3) -> None:
+    """# 保留最近若干次更新备份（内部）。Keep the newest few update backups."""
+    prefix = project_id + "-update-"
+    try:
+        candidates = sorted(
+            p for p in backup_parent.iterdir() if p.is_dir() and p.name.startswith(prefix)
+        )
+    except OSError:
+        return
+    for old in candidates[:-keep]:
+        shutil.rmtree(old, ignore_errors=True)
+
+
+def _restore_update_tree(
+    dest: Path, temp_dir: Path, backup_dir: Path, *, moved_old: bool, swapped: bool
+) -> None:
+    """# 更新失败时尽力回滚运行数据与旧版本（内部）。Best-effort rollback on update failure."""
+    if os.path.lexists(dest) and not swapped:
+        shutil.rmtree(dest, ignore_errors=True)
+    for name in UPDATE_PRESERVED_DIRS:
+        preserved = temp_dir / name
+        old_slot = backup_dir / name
+        if os.path.lexists(preserved) and not os.path.lexists(old_slot):
+            try:
+                shutil.move(str(preserved), str(old_slot))
+            except OSError:
+                pass
+    if moved_old and os.path.lexists(backup_dir) and not os.path.lexists(dest):
+        try:
+            os.rename(backup_dir, dest)
+        except OSError:
+            pass
+
+
+def update_project(
+    ctx: Any,
+    actor: Any,
+    project_id: Any,
+    *,
+    item: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """
+    # 更新已安装项目（保留运行数据 + 旧版备份） / Update an installed project safely
+
+    仅允许更新已安装项目（目标目录存在 config.json）；校验官网条目 project_id、sha256 与 zip 结构，
+    下载并解压到临时目录、安装 requirements 依赖；在安装锁内将旧目录原子改名为
+    project/.backups/<id>-update-<ts> 备份，保留原项目的 data/、.h2/、models/、logs/ 运行数据到
+    新目录，再把新目录原子换入；失败时回滚旧版本。不调用 runtime reload（运行中的项目请重启生效）。
+    Update requires an installed project (config.json present); validates the catalog item/sha256
+    and archive, installs requirements, backs up the old tree under project/.backups/, moves runtime
+    data (data/, .h2/, models/, logs/) into the new tree, then atomically swaps; rolls back on
+    failure. No runtime reload is issued (restart a running project to apply the new version).
+    """
+    target_id = _validate_project_id(project_id)
+    project_root = _root(ctx) / "project"
+    dest = project_root / target_id
+    _ensure_updatable(dest, target_id)
+    base = base_url(ctx)
+    record = item if item is not None else _find_remote_project(ctx, base, target_id)
+    checked = _check_install_item(record, target_id)
+    expected = _expected_sha(checked)
+    data = _http_get(
+        _download_url(base, checked["id"]),
+        timeout=DOWNLOAD_TIMEOUT,
+        limit=MAX_ZIP_BYTES,
+        accept="application/zip, application/octet-stream, */*",
+        purpose="项目压缩包下载",
+    )
+    actual = hashlib.sha256(data).hexdigest()
+    if actual != expected:
+        raise ProjectMarketError(502, H2_UPSTREAM, "项目压缩包 sha256 校验失败，已拒绝更新")
+    old_state = installed_state(ctx, target_id)
+    old_version = old_state.get("installed_version")
+    with _INSTALL_LOCK:
+        _ensure_updatable(dest, target_id)
+        old_state = installed_state(ctx, target_id)
+        old_version = old_state.get("installed_version") or old_version
+        project_root.mkdir(parents=True, exist_ok=True)
+        temp_dir = Path(tempfile.mkdtemp(prefix=".market-update-", dir=project_root))
+        backup_parent = project_root / ".backups"
+        backup_parent.mkdir(parents=True, exist_ok=True)
+        stamp = time.strftime("%Y%m%d-%H%M%S")
+        base_name = target_id + "-update-" + stamp + "-" + str(os.getpid())
+        backup_dir = backup_parent / base_name
+        suffix = 1
+        while os.path.lexists(backup_dir):
+            suffix += 1
+            backup_dir = backup_parent / (base_name + "-" + str(suffix))
+        moved_old = False
+        swapped = False
+        try:
+            config = _extract_archive(data, temp_dir, target_id)
+            dependencies = _install_project_dependencies(ctx, temp_dir, target_id)
+            os.rename(dest, backup_dir)
+            moved_old = True
+            try:
+                for name in UPDATE_PRESERVED_DIRS:
+                    old_item = backup_dir / name
+                    if not os.path.lexists(old_item):
+                        continue
+                    new_item = temp_dir / name
+                    if os.path.lexists(new_item):
+                        if new_item.is_dir() and not new_item.is_symlink():
+                            shutil.rmtree(new_item)
+                        else:
+                            new_item.unlink()
+                    shutil.move(str(old_item), str(new_item))
+                os.rename(temp_dir, dest)
+                swapped = True
+            except Exception:
+                _restore_update_tree(
+                    dest, temp_dir, backup_dir, moved_old=moved_old, swapped=swapped
+                )
+                raise
+        except ProjectMarketError:
+            if not swapped:
+                shutil.rmtree(temp_dir, ignore_errors=True)
+            raise
+        except Exception as exc:
+            if not swapped:
+                shutil.rmtree(temp_dir, ignore_errors=True)
+            raise ProjectMarketError(
+                500, "H2-7005", "项目更新失败，已保留原版本：" + str(exc)[:240]
+            ) from exc
+        finally:
+            if swapped:
+                shutil.rmtree(temp_dir, ignore_errors=True)
+        _prune_update_backups(backup_parent, target_id)
+    version = _config_version(config) or checked["version"]
+    backup_rel = "project/.backups/" + backup_dir.name
+    _log(
+        ctx,
+        "info",
+        "project market updated",
+        actor=str(actor or ""),
+        project_id=target_id,
+        item_id=checked["id"],
+        old_version=old_version or "",
+        version=version,
+        backup=backup_rel,
+    )
+    return {
+        "ok": True,
+        "action": "update",
+        "item_id": checked["id"],
+        "project_id": target_id,
+        "name": checked["name"],
+        "version": checked["version"],
+        "previous_version": old_version,
+        "installed": True,
+        "installed_version": version,
+        "local_version": version,
+        "path": "project/" + target_id,
+        "backup": backup_rel,
+        "reload_required": True,
+        "dependencies": dependencies,
+        "message": (
+            "已更新项目 " + target_id + "（" + str(old_version or "?") + " → " + str(version) + "）；"
+            "运行数据（data/.h2/models/logs）已保留，旧版本代码备份于 " + backup_rel + "。"
+            "如项目正在运行，请重启项目使新版本生效；未运行可忽略。"
+        ),
+    }
+
+
+def update_item(ctx: Any, actor: Any, item_id: Any) -> dict[str, Any]:
+    """# 按官网条目 id 更新已安装项目 / Update an installed project by catalog item id"""
+    target = item_id.strip() if isinstance(item_id, str) else ""
+    if not target or len(target) > 200:
+        raise ProjectMarketError(400, H2_INVALID, "缺少有效的项目目录条目 id")
+    base = base_url(ctx)
+    data = _fetch_projects(ctx, base)
+    match: dict[str, Any] | None = None
+    for raw in data.get("items") or []:
+        item = _project_item(raw)
+        if item is not None and item["id"] == target:
+            match = item
+            break
+    if match is None:
+        raise ProjectMarketError(404, H2_NOT_FOUND, "官网未找到审批通过的项目条目：" + target)
+    project_id = _validate_project_id(match["project_id"])
+    return update_project(ctx, actor, project_id, item=match)
+
+
 class ProjectMarketService:
     """
     # 项目市场服务（实例包装）/ Project market service (instance wrapper)
@@ -1399,6 +1599,21 @@ class ProjectMarketService:
         """# 按官网条目 id 安装项目。Install a project by catalog item id."""
         return install_item(ctx, actor, item_id)
 
+    def update_project(
+        self,
+        ctx: Any,
+        actor: Any,
+        project_id: Any,
+        *,
+        item: dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
+        """# 更新已安装项目（保留运行数据、备份旧版）。Update an installed project safely."""
+        return update_project(ctx, actor, project_id, item=item)
+
+    def update_item(self, ctx: Any, actor: Any, item_id: Any) -> dict[str, Any]:
+        """# 按官网条目 id 更新已安装项目。Update an installed project by catalog id."""
+        return update_item(ctx, actor, item_id)
+
 
 __all__: list[str] = [
     "DEFAULT_BASE_URL",
@@ -1419,4 +1634,6 @@ __all__: list[str] = [
     "list_projects",
     "readme_item",
     "refresh_projects",
+    "update_item",
+    "update_project",
 ]

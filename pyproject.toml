@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "h2code"
-version = "0.5.0"
+version = "0.5.1"
 description = "h2code modular runtime framework (hot-reload first)"
 readme = "README.md"
 requires-python = ">=3.14,<3.15"

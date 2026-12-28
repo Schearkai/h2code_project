@@ -1,6 +1,6 @@
 {
   "name": "H2Code 系统后台",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "h2code system admin: stdlib auth, runtime overview, reload control, logs/errors and a zero-build UI.",
   "enabled": true,
   "entry": {

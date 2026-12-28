@@ -19,7 +19,7 @@
 
 ### 📥 下载与安装
 
-- **方式 A｜GitHub Releases（推荐）**：打开 [Releases](https://github.com/Schearkai/h2code_project/releases)，下载最新 **`h2code_project-0.5.0.zip`**，解压得到 `h2code_project/` 目录；Release 页同时提供 SHA-256 校验值。
+- **方式 A｜GitHub Releases（推荐）**：打开 [Releases](https://github.com/Schearkai/h2code_project/releases)，下载最新 **`h2code_project-0.5.1.zip`**，解压得到 `h2code_project/` 目录；Release 页同时提供 SHA-256 校验值。
 - **方式 B｜Git 克隆**：`git clone https://github.com/Schearkai/h2code_project.git`，然后进入 `./h2code_project`。
 - **环境要求**：系统 **Python 3.14.x（仅支持 3.14；3.15+ 暂不支持）**；Windows 使用 Python 3.14 x64（`py -3.14`），macOS / Linux 使用 `python3`。
 - **安装依赖**（在项目根目录执行）：
@@ -54,7 +54,7 @@
 
 ### 📥 Download & Install
 
-- **Option A — GitHub Releases (recommended)**: open [Releases](https://github.com/Schearkai/h2code_project/releases), download the latest **`h2code_project-0.5.0.zip`**, unzip it to get the `h2code_project/` directory; SHA-256 checksums are listed on the Release page.
+- **Option A — GitHub Releases (recommended)**: open [Releases](https://github.com/Schearkai/h2code_project/releases), download the latest **`h2code_project-0.5.1.zip`**, unzip it to get the `h2code_project/` directory; SHA-256 checksums are listed on the Release page.
 - **Option B — Git clone**: `git clone https://github.com/Schearkai/h2code_project.git`, then `cd ./h2code_project`.
 - **Requirements**: system **Python 3.14.x only (3.15+ unsupported)**; on Windows use Python 3.14 x64 (`py -3.14`); on macOS / Linux use `python3`.
 - **Install dependencies** (from the project root):

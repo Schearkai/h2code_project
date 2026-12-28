@@ -33,7 +33,7 @@ def handle(exc, *, message=None, context=None, level="ERROR") -> dict[str, Any]:
 ```
 """
 
-__version__ = "0.5.0"
+__version__ = "0.5.1"
 
 from h2code.data import LEVELS, DataManager, LogWriter, TempStore
 from h2code.error import (

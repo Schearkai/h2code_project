@@ -33,6 +33,7 @@
     var installTarget = null;
     var loading = false;
     var installing = false;
+    var updating = false;
     var hasData = false;
 
     function el(tag, className, text) {
@@ -303,7 +304,7 @@
       alert.setAttribute("data-market-update-alert", "");
       alert.appendChild(icon("alert"));
       var body = el("div");
-      body.appendChild(el("strong", "alert-title", "有 " + updates.length + " 个项目可更新（仅提醒）"));
+      body.appendChild(el("strong", "alert-title", "有 " + updates.length + " 个项目可更新"));
       var names = updates.slice(0, 5).map(function (item) {
         return (item.name || item.project_id || item.id) + " 可更新至 " +
           versionText(item.latest_version || item.version) +
@@ -311,7 +312,7 @@
       });
       var text = names.join("；");
       if (updates.length > 5) text += "；另有 " + (updates.length - 5) + " 个项目";
-      text += "。本次仅提示更新，不会自动覆盖安装；如需更新请先手动移除旧目录后重新安装。";
+      text += "。点击项目卡片的「更新」即可下载新版本并替换代码（保留 data/.h2/models/logs 等运行数据，旧版本自动备份；运行中的项目完成后请重启）。";
       body.appendChild(el("span", "", text));
       alert.appendChild(body);
       updateBannerEl.replaceChildren(alert);
@@ -336,7 +337,7 @@
           updateBadge.setAttribute("data-market-update-badge", "");
           updateBadge.title =
             "本机 " + versionText(item.installed_version) + " · 远端 " + latestText +
-            "（仅提醒，不会自动覆盖）";
+            "（可点击「更新」下载并替换代码）";
           titleRow.appendChild(updateBadge);
         } else if (item.installed_version && item.version && item.installed_version !== item.version) {
           var drift = badge("版本不一致", "warning");
@@ -371,7 +372,16 @@
       var readmeBtn = readmeButton(item);
       if (readmeBtn) actions.appendChild(readmeBtn);
       if (item.installed) {
-        // Installed, updatable and not-installed entries with a README all keep the viewer button.
+        // Installed entries keep README; updatable ones also get an explicit update action.
+        if (item.update_available === true) {
+          var updateBtn = el("button", "btn btn-primary btn-sm");
+          updateBtn.type = "button";
+          updateBtn.setAttribute("data-market-update", item.id || "");
+          updateBtn.setAttribute("aria-label", "更新项目 " + (item.name || item.project_id || ""));
+          updateBtn.appendChild(icon("download"));
+          updateBtn.appendChild(document.createTextNode("更新"));
+          actions.appendChild(updateBtn);
+        }
       } else if (item.can_install) {
         var installBtn = el("button", "btn btn-primary btn-sm");
         installBtn.type = "button";
@@ -394,7 +404,7 @@
           el("span", "list-meta", "路径 " + (item.install_path || ("project/" + (item.project_id || "?"))))
         );
         if (item.update_available === true) {
-          side.appendChild(el("span", "list-meta", "仅提醒，不会自动覆盖"));
+          side.appendChild(el("span", "list-meta", "可点击「更新」下载新版本（保留运行数据）"));
         }
       } else if (item.can_install) {
         side.appendChild(
@@ -659,6 +669,39 @@
       });
     }
 
+    function startUpdate(id, button) {
+      var item = itemsById[id];
+      if (!item || item.installed !== true || item.update_available !== true || updating) return;
+      var name = item.name || item.project_id || item.id || id;
+      var current = versionText(item.installed_version);
+      var next = versionText(item.latest_version || item.version);
+      var message = "更新项目 " + name + "（" + current + " → " + next + "）？\n"
+        + "将下载新版本并替换 project/" + (item.project_id || "?") + " 下的代码，保留 data/.h2/models/logs 等运行数据；"
+        + "旧版本源码自动备份到 project/.backups/，失败会回滚。运行中的项目请在完成后重启。";
+      if (!window.confirm(message)) return;
+      updating = true;
+      if (button) button.disabled = true;
+      clearError();
+      setRefreshDisabled(true);
+      setStatus("正在下载并更新 " + name + "（含依赖准备，请稍候）…");
+      api.post("/api/project_market", { action: "update", id: item.id }).then(function (data) {
+        updating = false;
+        setRefreshDisabled(false);
+        if (button) button.disabled = false;
+        toast((data && data.message) || ("已更新项目 " + name), "success");
+        setStatus("更新完成，正在刷新列表…");
+        load();
+      }).catch(function (error) {
+        updating = false;
+        setRefreshDisabled(false);
+        if (button) button.disabled = false;
+        var message = errorText(error, "更新失败");
+        setStatus("更新失败");
+        showError(message);
+        toast(message, "error");
+      });
+    }
+
     document.addEventListener("click", function (event) {
       var refresh = closest(event.target, "[data-market-refresh]");
       if (refresh) {
@@ -670,6 +713,12 @@
       if (readme) {
         event.preventDefault();
         openReadme(readme.getAttribute("data-market-readme") || "", readme);
+        return;
+      }
+      var update = closest(event.target, "[data-market-update]");
+      if (update) {
+        event.preventDefault();
+        startUpdate(update.getAttribute("data-market-update") || "", update);
         return;
       }
       var install = closest(event.target, "[data-market-install]");

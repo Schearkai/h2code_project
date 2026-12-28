@@ -1,6 +1,6 @@
 # 测试与验证 / Testing and Verification
 
-当前版本：**h2code 0.5.0**。
+当前版本：**h2code 0.5.1**。
 
 范围：单元/集成/端到端测试、文档与格式审计、QA 记录、wheel 验证与发布前检查。测试文件在 `tests/unit/`。
 
@@ -79,7 +79,7 @@ ruff format --check h2code init.py install.py tests project/example project/sys
 
 ## 打包与安装验证
 
-- `pyproject.toml`：`h2code` 0.5.0，`requires-python >=3.14,<3.15`（仅 Python 3.14.x；3.15+ 暂不支持），依赖 `cryptography>=42`；dev extras: pytest/ruff/pyright/debugpy。版本规则见 [README.md「版本与更新记录」](README.md)（每次改 h2code 内容必须同提交升版；`test_docs` 校验）。
+- `pyproject.toml`：`h2code` 0.5.1，`requires-python >=3.14,<3.15`（仅 Python 3.14.x；3.15+ 暂不支持），依赖 `cryptography>=42`；dev extras: pytest/ruff/pyright/debugpy。版本规则见 [README.md「版本与更新记录」](README.md)（每次改 h2code 内容必须同提交升版；`test_docs` 校验）。
 - 构建：`python3 -m pip wheel . --no-deps --no-build-isolation -w dist`；在全新目标环境（可用独立测试 venv，仅用于验证构建产物）安装 wheel 后从 `/tmp` 导入验证 KAI/IoT/Server 声明；wheel 只含 `h2code` 包，运行时仍是仓库 `init.py` + `project/`（`H2CODE_ROOT` 可指向其他根）。
 - 发布前检查清单：
   1. 全量 pytest 通过；
