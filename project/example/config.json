@@ -1,0 +1,16 @@
+{
+  "name": "H2Code 示例",
+  "version": "0.1.2",
+  "description": "h2code example project: UI kit, K-line demo, three-level menu and local login; reuses sys shell.",
+  "enabled": true,
+  "entry": {
+    "module": "example",
+    "class": "Example"
+  },
+  "settings": {
+    "ui": {
+      "title": "H2Code 示例",
+      "local_auth": true
+    }
+  }
+}

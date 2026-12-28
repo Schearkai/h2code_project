@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 480" role="img" aria-label="灰阶几何示例图 2">
+  <rect width="800" height="480" fill="#ececee"/>
+  <g fill="#111214">
+    <rect x="72" y="72" width="280" height="336" rx="24"/>
+    <rect x="392" y="72" width="336" height="156" rx="24"/>
+    <rect x="392" y="252" width="156" height="156" rx="24"/>
+    <rect x="572" y="252" width="156" height="156" rx="24" fill="#c8cad0"/>
+  </g>
+  <circle cx="212" cy="240" r="74" fill="none" stroke="#ffffff" stroke-width="10"/>
+  <path d="M392 150h336M392 330h156M572 330h156" stroke="#ffffff" stroke-width="8" stroke-linecap="round"/>
+  <text x="100" y="148" font-family="Arial, Helvetica, sans-serif" font-size="26" font-weight="700" fill="#ffffff">H2 KIT</text>
+  <text x="100" y="180" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#ffffff" fill-opacity=".72">LAYOUT SAMPLE</text>
+</svg>

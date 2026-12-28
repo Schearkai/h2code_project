@@ -1,0 +1,24 @@
+/* KAI encryption page: key form, checkbox file tree, encrypted record tools. */
+.kai-toolbar { gap: var(--space-2); }
+.kai-toolbar-actions { flex-wrap: wrap; }
+.kai-tree { max-height: 440px; overflow: auto; padding: var(--space-2); border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface-2); }
+.kai-tree-loading, .kai-tree-empty { padding: 6px 8px; color: var(--text-subtle); font-size: 12.5px; }
+.kai-node { min-width: 0; }
+.kai-children { margin-left: 16px; padding-left: 4px; border-left: 1px solid var(--divider); }
+.kai-dir-toggle, .kai-file { display: flex; align-items: center; gap: 6px; width: 100%; min-height: 30px; padding: 3px 6px; border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--text); font: inherit; text-align: left; }
+.kai-dir-toggle { cursor: pointer; }
+.kai-dir-toggle:hover, .kai-file:hover { background: var(--surface-hover); }
+.kai-file { cursor: default; margin: 0; }
+.kai-file input[type="checkbox"] { flex: none; width: 15px; height: 15px; margin: 0; accent-color: var(--primary); }
+.kai-caret, .kai-glyph { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 16px; height: 16px; color: var(--text-muted); }
+.kai-caret { transition: transform var(--transition); }
+.kai-caret.is-open { transform: rotate(90deg); }
+.kai-caret svg, .kai-glyph svg { width: 15px; height: 15px; }
+.kai-name { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kai-badge { flex: none; padding: 1px 6px; border-radius: var(--radius-full); background: var(--warning-soft); color: var(--warning); font-size: 11px; line-height: 1.5; }
+.kai-result { max-height: 180px; overflow: auto; padding: var(--space-2) var(--space-3); border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface-2); font-size: 12.5px; line-height: 1.6; }
+.kai-result-line { white-space: pre-wrap; word-break: break-word; }
+.kai-result-line.is-error { color: var(--danger); }
+@media (max-width: 640px) {
+  .kai-tree { max-height: 340px; }
+}

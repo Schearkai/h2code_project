@@ -1,0 +1,13 @@
+# h2code 官方运行依赖 = 核心 + example + sys（aggregate；全仓开发/CI/参考）
+#
+# 推荐安装方式（支持 Windows / Linux / macOS；系统 Python 3.14+，无需 .venv）：
+#   python install.py                # 先装核心 + sys，再扫描 project/* 安装其余项目
+#   python install.py sys            # 只装核心 + 指定项目（适合只复制部分项目的机器）
+#   python install.py --dev          # 再加测试/开发工具（requirements-tools.txt）
+#
+# 本文件只聚合官方项目 example / sys；其他 project/* 的依赖由 install.py 扫描安装。
+# 各项目依赖必须写在自己的 project/<id>/requirements.txt。
+# 详见 docs/project/README.md「依赖管理」与 docs/h2code/CROSS_PLATFORM.md。
+-r requirements-core.txt
+-r project/sys/requirements.txt
+-r project/example/requirements.txt

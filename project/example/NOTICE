@@ -1,0 +1,19 @@
+h2code · example 示例项目 (project/example)
+Copyright 2026 Schear.kai <Schear.kai@gmail.com>
+
+Licensed under the Apache License, Version 2.0. See LICENSE for the full text and
+project/example/OPEN_SOURCE.md for the open-source / derivative-work statement.
+
+Third-party attributions:
+
+- TradingView Lightweight Charts™ v4.2.2 — Copyright (c) 2024 TradingView, Inc. —
+  Apache License 2.0. Local offline copy: project/example/http/static/vendor/lightweight-charts/
+  (LICENSE included; README with provenance/fingerprints). Upstream:
+  https://github.com/tradingview/lightweight-charts. Unmodified standalone production build,
+  loaded only by the /kline demo page; no CDN requests at runtime.
+
+- Reuses h2code sys shared shell/auth/UI code (project/sys) — original project code by
+  Schear.kai under Apache-2.0, not third-party; see project/sys/OPEN_SOURCE.md.
+
+All other example code/assets are original work by Schear.kai, licensed under Apache-2.0.
+See the repository root NOTICE for repository-wide notices.

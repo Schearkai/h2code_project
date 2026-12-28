@@ -1,0 +1,59 @@
+h2code
+Copyright 2026 Schear.kai <Schear.kai@gmail.com>
+
+Licensed under the Apache License, Version 2.0. See the LICENSE file for the full text.
+
+Each project under project/ carries its own Apache-2.0 LICENSE, NOTICE and OPEN_SOURCE.md
+author Schear.kai <Schear.kai@gmail.com>. Root documentation covers only the official projects
+project/example and project/sys; other project/* directories are discovered by install.py and keep
+their own legal files in their own directories.
+
+- project/sys/{LICENSE,NOTICE,OPEN_SOURCE.md}        — sys 系统后台
+- project/example/{LICENSE,NOTICE,OPEN_SOURCE.md}    — example 示例项目
+
+Detailed statements: project/sys/OPEN_SOURCE.md · project/example/OPEN_SOURCE.md
+(Each directory also has its own LICENSE and NOTICE.)
+
+Third-party / open-source components and derivative works:
+
+1) TradingView Lightweight Charts™ v4.2.2 — Copyright (c) 2024 TradingView, Inc. — Apache-2.0.
+   Vendored unmodified in project/example/http/static/vendor/lightweight-charts/
+   (LICENSE + standalone production JS + README with provenance/fingerprints); used only by
+   example /kline. Upstream: https://github.com/tradingview/lightweight-charts
+   License: project/example/http/static/vendor/lightweight-charts/LICENSE
+
+2) CodeMirror 5.65.16 — Copyright (C) 2017 by Marijn Haverbeke and others — MIT.
+   Local offline copy: project/sys/http/static/vendor/codemirror/ (sys /files + /datamanager);
+   LICENSE: project/sys/http/static/vendor/codemirror/LICENSE
+   Upstream: https://github.com/codemirror/codemirror5/tree/5.65.16
+   The 18 upstream JS/CSS files are unmodified; this copy adds a local JSON mode shim
+   (mode/json/json.min.js, not upstream content). LICENSE is included in the vendor directory;
+   see vendor READMEs and project/sys/OPEN_SOURCE.md.
+   License text: project/sys/THIRD_PARTY_LICENSES/CodeMirror-MIT.txt
+
+3) psutil 7.2.2 — Copyright (c) 2009, Jay Loden, Dave Daeschler, Giampaolo Rodola — BSD-3-Clause.
+   Runtime dependency only (not vendored/redistributed): used by project/sys process monitor on
+   Windows for OS process/thread/memory/child-process info and tree termination; macOS/Linux use
+   native libproc/procfs. Upstream: https://github.com/giampaolo/psutil
+   License text: project/sys/THIRD_PARTY_LICENSES/psutil-BSD-3-Clause.txt
+
+FRP protocol compatibility (no upstream code or binaries bundled):
+
+- The FRP client in project/sys/frp is a project-owned pure-Python implementation of the classic
+  V1 wire protocol (not derived from fatedier/frp source and not wrapping the official frpc
+  binary). It follows the wire protocol of fatedier/frp (https://github.com/fatedier/frp),
+  Copyright fatedier and contributors, Apache License 2.0; the frp name/protocol/documentation
+  belong to its authors.
+- Handshake version: 0.52.0; wire protocol: classic-v1. Upstream latest reference checked:
+  v0.72.1 (2026-12-11). Historical compatibility record: validated against official frps
+  0.41.0/0.52.0/0.62.0/0.67.0/0.72.1 (TLS off; TCP/HTTP/HTTPS/UDP). No local frps fixture or
+  binary is bundled, started, or required; tests only connect to a supplied remote frps address.
+  Not implemented: 0.72 wireProtocol=v2, STCP/XTCP/TCPMux/QUIC/HTTP plugins.
+- Provenance, versions and secondary-development notes: project/sys/frp/README.md and
+  project/sys/OPEN_SOURCE.md. If upstream Go source or official binaries are later imported, add
+  the Apache-2.0 license text and attribution here and in the modified files.
+
+Policy（先写文档再开发）: before developing a project, write/update its docs first; whenever a project later contains
+code/assets/models/specs derived from other open-source projects (GitHub or otherwise), immediately
+update that project's OPEN_SOURCE.md, NOTICE and THIRD_PARTY_LICENSES/vendor README, plus this root
+NOTICE (and repackage/version-bump any affected plugin zip). See docs/project/README.md.

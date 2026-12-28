@@ -1,0 +1,48 @@
+/* Process monitor page: summary, process table, thread details and stacks. */
+.proc-page .proc-note { margin-bottom: 0; }
+.proc-summary-grid { align-items: stretch; }
+.proc-summary { padding: 14px 16px; height: 100%; }
+.proc-summary .ui-text { line-height: 1.35; }
+.proc-toolbar { flex-wrap: wrap; gap: 10px; }
+.proc-toolbar .check { margin: 0; }
+.proc-panel .card-body { padding-top: 10px; }
+.proc-name, .proc-thread-name { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.proc-sub { margin-top: 3px; color: var(--text-muted); font-size: 11.5px; line-height: 1.45; }
+.proc-mono { font-family: var(--font-mono); font-size: 12px; white-space: nowrap; }
+.proc-row.is-selected td { background: var(--primary-soft); }
+.proc-row .proc-select { min-height: 28px; padding: 4px 10px; font-size: 12px; }
+.proc-row .proc-select.is-active { border-color: var(--primary); color: var(--text); }
+.proc-empty-row td { height: 64px; }
+.proc-thread-head { align-items: baseline; flex-wrap: wrap; gap: 6px; }
+.proc-thread-row.is-current td { background: var(--surface-2); }
+.proc-top { line-height: 1.5; white-space: normal; overflow-wrap: anywhere; }
+.proc-stack { margin-top: 5px; }
+.proc-stack summary { cursor: pointer; color: var(--text-muted); font-size: 12px; }
+.proc-stack-pre { margin: 6px 0 0; padding: 8px 10px; max-height: 220px; overflow: auto; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius); font-size: 11.5px; line-height: 1.55; white-space: pre; }
+.proc-cmd { white-space: normal; overflow-wrap: anywhere; word-break: break-word; max-width: 460px; color: var(--text-muted); }
+.proc-tree-panel .table { font-size: 12.5px; }
+.proc-tree-panel .table th, .proc-tree-panel .table td { padding: 8px 8px; }
+.proc-tree-toggle { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; flex: none; padding: 0; border: 0; border-radius: 5px; background: transparent; color: var(--text-muted); font-size: 12px; line-height: 1; cursor: pointer; }
+.proc-tree-toggle:hover { background: var(--surface-hover); color: var(--text); }
+.proc-tree-toggle.is-leaf { visibility: hidden; cursor: default; }
+.proc-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }
+.proc-act { min-height: 26px; padding: 3px 8px !important; font-size: 11.5px; }
+.proc-act.is-active { border-color: var(--primary); }
+.proc-act-danger { color: var(--danger); }
+.proc-act-danger:hover { border-color: var(--danger); }
+.proc-node-stopped td { opacity: 0.82; }
+.proc-depth-2 > td:first-child { padding-left: 26px; }
+.proc-depth-3 > td:first-child { padding-left: 42px; }
+.proc-depth-4 > td:first-child { padding-left: 58px; }
+.proc-depth-5 > td:first-child { padding-left: 74px; }
+.proc-depth-6 > td:first-child { padding-left: 90px; }
+.proc-depth-7 > td:first-child { padding-left: 106px; }
+.proc-depth-8 > td:first-child { padding-left: 122px; }
+.proc-panel .table td { vertical-align: top; }
+.proc-panel .table-wrap { overflow-x: auto; }
+@media (max-width: 680px) {
+  .proc-summary-grid { grid-template-columns: minmax(0, 1fr) !important; }
+  .proc-toolbar { align-items: flex-start; }
+  .proc-panel .card-head { align-items: flex-start; }
+}
+

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 480" role="img" aria-label="灰阶几何示例图 3">
+  <rect width="800" height="480" fill="#111214"/>
+  <g stroke="#ffffff" stroke-opacity=".2" stroke-width="1">
+    <path d="M0 60h800M0 120h800M0 180h800M0 240h800M0 300h800M0 360h800M0 420h800"/>
+    <path d="M80 0v480M160 0v480M240 0v480M320 0v480M400 0v480M480 0v480M560 0v480M640 0v480M720 0v480"/>
+  </g>
+  <path d="M80 380 200 300 320 330 440 190 560 230 720 100" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="440" cy="190" r="10" fill="#ffffff"/>
+  <circle cx="720" cy="100" r="10" fill="#ffffff"/>
+  <rect x="280" y="360" width="160" height="52" rx="26" fill="#ffffff"/>
+  <text x="360" y="393" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#111214">H2 / CHART</text>
+</svg>

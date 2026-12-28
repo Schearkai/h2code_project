@@ -1,0 +1,6 @@
+# 开发/测试工具依赖（不含运行依赖；由 install.py --dev 或 requirements-dev.txt 安装）
+# 版本按实跑锁定；Windows/Linux/macOS 均有 wheel（debugpy cp314、ruff win/linux/mac、pytest 纯 Python）。
+# ruff 0.17.8 支持 pyproject 的 target-version = "py314"（旧 0.9.x 会报 unknown variant py314）。
+pytest==9.0.3
+ruff==0.17.8
+debugpy==1.8.20

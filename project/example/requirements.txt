@@ -1,0 +1,2 @@
+# example 无第三方 pip 依赖（纯标准库 + 本地 vendor 前端资产；K 线/通信测试均为原生 JS 与标准库 socket）。
+# 保留本文件用于显式声明“无依赖”，install.py 与根 requirements.txt 会读取（空依赖安全跳过）。

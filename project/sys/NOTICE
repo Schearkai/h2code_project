@@ -1,0 +1,26 @@
+h2code · sys 系统后台 (project/sys)
+Copyright 2026 Schear.kai <Schear.kai@gmail.com>
+
+Licensed under the Apache License, Version 2.0. See LICENSE for the full text and
+project/sys/OPEN_SOURCE.md for the open-source / derivative-work statement.
+
+Third-party / upstream attributions:
+
+- CodeMirror 5.65.16 — Copyright (C) 2017 by Marijn Haverbeke <marijn@haverbeke.berlin> and others — MIT License.
+  Local offline copy: project/sys/http/static/vendor/codemirror/ (LICENSE included; see vendor README).
+  Upstream: https://github.com/codemirror/codemirror5/tree/5.65.16
+  Local modification: mode/json/json.min.js is a local compatibility shim (not upstream content);
+  the 18 upstream JS/CSS files are unmodified. Used by /files and /datamanager pages.
+- FRP protocol reference (no upstream code or binaries bundled): fatedier/frp
+  (https://github.com/fatedier/frp), Copyright fatedier and contributors, Apache License 2.0.
+  project/sys/frp is an independent pure-Python implementation of the classic V1 wire protocol;
+  the frp name, protocol and documentation belong to their authors. See project/sys/frp/README.md.
+- Lightweight Charts is NOT vendored in sys; it moved with the example demo to
+  project/example/http/static/vendor/lightweight-charts/ (see project/example/NOTICE).
+- psutil 7.2.2 — Copyright (c) 2009, Jay Loden, Dave Daeschler, Giampaolo Rodola — BSD-3-Clause.
+  Runtime dependency only (not vendored): Windows process monitor OS info/child tree/termination.
+  Upstream: https://github.com/giampaolo/psutil
+  License text: project/sys/THIRD_PARTY_LICENSES/psutil-BSD-3-Clause.txt
+
+All other sys code/assets are original work by Schear.kai, licensed under Apache-2.0.
+See the repository root NOTICE for repository-wide notices.

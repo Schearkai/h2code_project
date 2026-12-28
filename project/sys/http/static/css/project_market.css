@@ -1,0 +1,202 @@
+/* Project market page: README viewer dialog, whitelist-rendered markdown and responsive item actions. */
+
+body.market-modal-open { overflow: hidden; }
+
+/* Item side actions: keep README / install buttons tidy on desktop and stack on narrow screens. */
+.market-list .list-item { flex-wrap: wrap; }
+.market-item-side { flex: 0 0 auto; max-width: 100%; align-items: flex-end; }
+.market-item-actions { justify-content: flex-end; }
+.market-item-actions .btn { white-space: nowrap; }
+.market-readme-open { flex: none; }
+
+/* README dialog: flex column so the header/footer stay put while the README body scrolls. */
+dialog.modal.market-readme-dialog {
+  width: min(960px, calc(100vw - 32px));
+  max-width: none;
+  max-height: min(88vh, 900px);
+  max-height: min(88dvh, 900px);
+  margin: auto;
+  padding: 0;
+  overflow: hidden;
+}
+dialog.modal.market-readme-dialog[open] { display: flex; flex-direction: column; }
+.market-readme-dialog .modal-head { flex: none; }
+.market-readme-dialog .modal-title { min-width: 0; overflow-wrap: anywhere; }
+.market-readme-dialog .modal-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  padding: 0;
+  overflow: hidden;
+}
+.market-readme-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  padding: var(--space-4) var(--space-5);
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+.market-readme-dialog .modal-foot {
+  flex: none;
+  border-top: 1px solid var(--divider);
+  padding-top: var(--space-3);
+}
+.market-readme-meta { gap: var(--space-2); }
+.market-readme-file { overflow-wrap: anywhere; }
+.market-readme-status { display: inline-flex; align-items: center; gap: 8px; }
+.market-readme-spinner { width: 14px; height: 14px; flex: none; }
+.market-readme-dialog .auth-error { margin: 0; overflow-wrap: anywhere; }
+.market-readme-content { min-width: 0; max-width: 100%; }
+.market-readme-content .empty { padding: 28px 12px; }
+
+/* Whitelist-rebuilt README markdown: theme-aware via sys tokens, no horizontal page overflow. */
+.market-readme-content {
+  color: var(--text);
+  font-size: 13.5px;
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+.market-readme-content > :first-child { margin-top: 0; }
+.market-readme-content > :last-child { margin-bottom: 0; }
+.market-readme-content h1,
+.market-readme-content h2,
+.market-readme-content h3,
+.market-readme-content h4,
+.market-readme-content h5,
+.market-readme-content h6 {
+  color: var(--text);
+  overflow-wrap: anywhere;
+  scroll-margin-top: 10px;
+}
+.market-readme-content h1 {
+  margin: 20px 0 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--divider);
+  font-size: 21px;
+  font-weight: 650;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+}
+.market-readme-content h2 {
+  margin: 20px 0 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--divider);
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.market-readme-content h3 { margin: 16px 0 6px; font-size: 15px; font-weight: 600; line-height: 1.45; }
+.market-readme-content h4,
+.market-readme-content h5,
+.market-readme-content h6 { margin: 13px 0 6px; font-size: 13.5px; font-weight: 600; line-height: 1.5; }
+.market-readme-content p { margin: 0 0 10px; }
+.market-readme-content ul,
+.market-readme-content ol { margin: 8px 0 12px; padding-left: 1.45em; }
+.market-readme-content ul { list-style: disc; }
+.market-readme-content ol { list-style: decimal; }
+.market-readme-content li { margin: 3px 0; line-height: 1.7; }
+.market-readme-content li > ul,
+.market-readme-content li > ol { margin: 4px 0; }
+.market-readme-content blockquote {
+  margin: 10px 0;
+  padding: 8px 12px;
+  border-left: 3px solid var(--border-strong);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  background: var(--surface-2);
+  color: var(--text-muted);
+}
+.market-readme-content blockquote p { margin: 0 0 6px; }
+.market-readme-content blockquote > :last-child { margin-bottom: 0; }
+.market-readme-content a { color: var(--text); text-decoration: underline; text-underline-offset: 2px; }
+.market-readme-content a:hover { color: var(--text-muted); }
+.market-readme-content .md-anchor {
+  margin-left: 6px;
+  color: var(--text-subtle);
+  font-size: 0.8em;
+  font-weight: 400;
+  text-decoration: none;
+}
+.market-readme-content .md-anchor:hover { color: var(--text); }
+.market-readme-content strong { font-weight: 650; }
+.market-readme-content del { color: var(--text-muted); }
+.market-readme-content hr { margin: 14px 0; border: 0; border-top: 1px solid var(--divider); }
+.market-readme-content code { font-family: var(--font-mono); font-size: 12px; }
+.market-readme-content :not(pre) > code {
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: var(--surface-3);
+  font-size: 0.9em;
+  overflow-wrap: anywhere;
+}
+.market-readme-content pre {
+  margin: 0;
+  padding: 10px 12px;
+  max-width: 100%;
+  overflow-x: auto;
+  font-size: 12px;
+  line-height: 1.6;
+  tab-size: 2;
+}
+.market-readme-content pre code { white-space: pre; }
+.market-readme-content .md-code {
+  margin: 10px 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  overflow: hidden;
+}
+.market-readme-content .md-code-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 10px;
+  border-bottom: 1px solid var(--divider);
+  background: var(--surface-3);
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+.market-readme-content .md-table-wrap {
+  margin: 10px 0 14px;
+  max-width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.market-readme-content .md-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.market-readme-content .md-table th,
+.market-readme-content .md-table td {
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--divider);
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+.market-readme-content .md-table th { background: var(--surface-2); font-weight: 600; white-space: nowrap; }
+.market-readme-content .md-table tr:last-child td { border-bottom: 0; }
+.market-readme-content img {
+  max-width: 100%;
+  height: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+@media (max-width: 640px) {
+  .market-list .list-item { flex-direction: column; align-items: stretch; }
+  .market-item-side { width: 100%; align-items: stretch; }
+  .market-item-side .list-meta { white-space: normal; overflow-wrap: anywhere; }
+  .market-item-actions { justify-content: flex-start; }
+  dialog.modal.market-readme-dialog { width: calc(100vw - 16px); max-height: calc(100vh - 16px); max-height: calc(100dvh - 16px); }
+  .market-readme-dialog .modal-head { padding: var(--space-3) var(--space-4); }
+  .market-readme-body { padding: var(--space-3) var(--space-4); }
+  .market-readme-dialog .modal-foot { padding: var(--space-2) var(--space-4) var(--space-3); }
+  .market-readme-content h1 { font-size: 18px; }
+  .market-readme-content h2 { font-size: 15.5px; }
+  .market-readme-content h3 { font-size: 14px; }
+  .market-readme-content .md-table th { white-space: normal; }
+}

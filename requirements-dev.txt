@@ -1,0 +1,3 @@
+# 开发/测试依赖（核心 + example/sys + 测试工具；其他 project 由 install.py --dev 扫描安装）
+-r requirements.txt
+-r requirements-tools.txt

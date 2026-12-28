@@ -1,0 +1,4 @@
+# sys 项目依赖（h2code 核心 cryptography 由 requirements-core.txt 安装，不在此重复）
+# 进程监控：Windows 用 psutil 获取 OS 进程/线程/内存/后代树/结束子进程；macOS libproc、
+# Linux /proc 原生实现，不需要 psutil。未安装 psutil 时仅 Windows 降级（childrenSource=unavailable）。
+psutil==7.2.2; sys_platform == "win32"

@@ -1,0 +1,19 @@
+{
+  "name": "H2Code 系统后台",
+  "version": "0.2.0",
+  "description": "h2code system admin: stdlib auth, runtime overview, reload control, logs/errors and a zero-build UI.",
+  "enabled": true,
+  "entry": {
+    "module": "sys",
+    "class": "Sys"
+  },
+  "settings": {
+    "control_timeout_seconds": 20,
+    "log_limit_default": 100,
+    "log_limit_max": 500,
+    "error_limit": 100,
+    "project_market": {
+      "base_url": "https://schear.cn/api"
+    }
+  }
+}

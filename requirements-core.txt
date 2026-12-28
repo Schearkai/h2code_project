@@ -1,0 +1,4 @@
+# h2code 核心运行依赖（h2code/ 框架自身；install.py 始终安装本文件）
+# 与 pyproject.toml [project].dependencies 对齐；版本按实跑锁定（Python 3.14+，Windows/Linux/macOS 通用）。
+# 项目专属依赖不要写在这里：放 project/<id>/requirements.txt（见 docs/project/README.md「依赖管理」）。
+cryptography==46.0.5
